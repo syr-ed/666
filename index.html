@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>橙子文件购物中心</title>
+    <style>
+        /* 全局基础样式，全手机兼容 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* 强制页面底色，一打开就有，绝对不会全黑 */
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: system-ui, "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            -webkit-appearance: none;
+        }
+
+        /* 登录页面：一打开就渲染，绝对能看到 */
+        .login-page {
+            width: 100%;
+            min-height: 100vh;
+            background-color: #000000;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-page.hide {
+            display: none;
+        }
+        .login-logo {
+            width: 100px;
+            height: 100px;
+            background-color: #ff7d00;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin-bottom: 30px;
+        }
+        .login-title {
+            font-size: 30px;
+            color: #ff7d00;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .login-desc {
+            font-size: 14px;
+            color: #cccccc;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .login-input {
+            width: 100%;
+            max-width: 340px;
+            height: 52px;
+            background-color: #1a1a1a;
+            border: 1px solid #ff7d00;
+            border-radius: 12px;
+            padding: 0 16px;
+            color: #ffffff;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+        .login-input::placeholder {
+            color: #999999;
+        }
+        .login-btn-group {
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .login-btn {
+            width: 100%;
+            height: 52px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        .btn-main {
+            background-color: #ff7d00;
+            color: #ffffff;
+        }
+        .btn-second {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border: 1px solid #ff7d00;
+        }
+        .btn:active {
+            transform: scale(0.96);
+            transition: all 0.2s;
+        }
+
+        /* 主页面：登录后显示 */
+        .main-page {
+            width: 100%;
+            padding-bottom: 40px;
+            display: none;
+        }
+        .main-page.show {
+            display: block;
+        }
+        .header {
+            width: 100%;
+            height: 60px;
+            background-color: #000000;
+            border-bottom: 1px solid #ff7d00;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-logo {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff7d00;
+        }
+        .header-order {
+            padding: 8px 18px;
+            background-color: #ff7d00;
+            color: #ffffff;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .top-title {
+            text-align: center;
+            padding: 25px 16px 20px;
+        }
+        .top-title h1 {
+            font-size: 28px;
+            color: #ff7d00;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .top-title p {
+            font-size: 13px;
+            color: #cccccc;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+            margin-bottom: 25px;
+        }
+        .grid-btn {
+            height: 55px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .grid-btn.full {
+            grid-column: 1 / -1;
+        }
+
+        .tags-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 0 16px;
+            margin-bottom: 30px;
+        }
+        .tag {
+            padding: 6px 14px;
+            background-color: rgba(255,125,0,0.15);
+            border: 1px solid #ff7d00;
+            border-radius: 16px;
+            color: #ff9500;
+            font-size: 12px;
+        }
+
+        .card {
+            margin: 0 16px 20px;
+            background-color: #111111;
+            border: 1px solid #ff7d00;
+            border-radius: 15px;
+            padding: 22px 18px;
+        }
+        .card-title {
+            font-size: 19px;
+            color: #ff7d00;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .price-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+        .price-item:last-child {
+            margin-bottom: 0;
+        }
+        .price-info h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .price-info p {
+            font-size: 12px;
+            color: #cccccc;
+        }
+        .price-num {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff7d00;
+        }
+
+        .content-text {
+            font-size: 14px;
+            color: #dddddd;
+            line-height: 1.9;
+        }
+        .content-text p {
+            margin-bottom: 12px;
+        }
+        .content-text .highlight {
+            color: #ff7d00;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 16px 30px;
+        }
+        .footer p {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 6px;
+        }
+        .footer a {
+            color: #ff7d00;
+        }
+
+        /* 弹窗通用样式 */
+        .modal {
+            width: 100%;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: rgba(0,0,0,0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            z-index: 9999;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 380px;
+            background-color: #111111;
+            border: 2px solid #ff7d00;
+            border-radius: 16px;
+            padding: 28px 22px;
+        }
+        .modal-title {
+            font-size: 21px;
+            color: #ff7d00;
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: bold;
+        }
+        .modal-text {
+            font-size: 14px;
+            color: #dddddd;
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+        .modal-text .highlight {
+            color: #ff7d00;
+            font-weight: bold;
+        }
+
+        .notice-btn {
+            width: 100%;
+            height: 48px;
+            border-radius: 10px;
+            background-color: #ff7d00;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .notice-btn:disabled {
+            background-color: #333333;
+            color: #666666;
+            cursor: not-allowed;
+        }
+
+        .qrcode-box {
+            width: 200px;
+            height: 200px;
+            background-color: #ffffff;
+            border: 3px solid #ff7d00;
+            border-radius: 10px;
+            margin: 10px auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ff7d00;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .qrcode-tip {
+            font-size: 12px;
+            color: #ff7d00;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .close-btn {
+            width: 100%;
+            height: 48px;
+            border-radius: 10px;
+            background-color: transparent;
+            border: 1px solid #ff7d00;
+            color: #ff7d00;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .service-modal .modal-box {
+            max-width: 100%;
+            height: 90vh;
+            border-radius: 20px 20px 0 0;
+            align-self: flex-end;
+            display: flex;
+            flex-direction: column;
+        }
+        .service-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333333;
+            margin-bottom: 15px;
+        }
+        .service-header h3 {
+            font-size: 18px;
+            color: #ff7d00;
+        }
+        .service-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #333333;
+            color: #ffffff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .service-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 15px;
+        }
+        .msg {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        .msg-ai {
+            background-color: #222222;
+            color: #ffffff;
+            margin-right: auto;
+        }
+        .msg-user {
+            background-color: #ff7d00;
+            color: #ffffff;
+            margin-left: auto;
+        }
+        .service-transfer {
+            width: 100%;
+            height: 48px;
+            border-radius: 10px;
+            background-color: transparent;
+            border: 1px solid #ff7d00;
+            color: #ff7d00;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .service-input-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #333333;
+        }
+        .service-input {
+            flex: 1;
+            height: 45px;
+            background-color: #222222;
+            border: 1px solid #333333;
+            border-radius: 25px;
+            padding: 0 15px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+        .service-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #ff7d00;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面：一打开就渲染，绝对不会黑屏 -->
+    <div class="login-page" id="loginPage">
+        <div class="login-logo">🍊</div>
+        <h1 class="login-title">橙子文件购物中心</h1>
+        <p class="login-desc">入圈半年 | 全版本适配 | 稳定不翻车</p>
+        <input class="login-input" placeholder="请输入账号（随便输都能进）">
+        <input class="login-input" type="password" placeholder="请输入密码（随便输都能进）">
+        <div class="login-btn-group">
+            <button class="login-btn btn-main" id="loginBtn">立即进入</button>
+            <button class="login-btn btn-second" id="guestBtn">游客一键进入</button>
+        </div>
+    </div>
+
+    <!-- 主页面：登录后显示 -->
+    <div class="main-page" id="mainPage">
+        <div class="header">
+            <div class="header-logo">🍊 橙子文件购物中心</div>
+            <a href="https://ulzbq.cn/shop/6A88F5VQ" target="_blank" class="header-order">一键下单</a>
+        </div>
+
+        <div class="top-title">
+            <h1>橙子文件购物中心</h1>
+            <p>入圈半年 | 全版本适配 | 稳定不翻车 | 24小时自动发货</p>
+        </div>
+
+        <div class="btn-grid">
+            <a href="https://ulzbq.cn/shop/6A88F5VQ" target="_blank" class="grid-btn btn-main">🍊 一键下单</a>
+            <button class="grid-btn btn-main" id="openRewardBtn">🍗 奖励作者鸡腿</button>
+            <button class="grid-btn btn-second" id="openServiceBtn">🤖 AI客服</button>
+            <a href="https://qm.qq.com/q/RnMzMCPFSY" target="_blank" class="grid-btn btn-second">👤 一键转人工</a>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=9%2BN6EBYvVN9WZBU8WLwpNZkAz1ts3NLIy1fZ4DQ4FRvh8NCfuPk7JvaR2U0IaJBC&busi_data=eyJncm91cENvZGUiOiIxMDYwMjUwNzQ0IiwidG9rZW4iOiJNSVJqVWZSZEgvRTV5TE1xMmVRNXN1MVYrUkJRTC96dFBqT21xVUZYWFVhRWVmdDV4dll4cStQZFJpejRVRVRBIiwidWluIjoiMjY0MzQxMzI2NyJ9&data=M2KT58Tlqm8qNDhytAoQD5PVGkPRyD57RMIehFNfT5SmrbpSjZsMVLLPCNOf01X9iyl7FXVQL4Bg0D0hjInsyA&svctype=4&tempid=h5_group_info" target="_blank" class="grid-btn btn-main full">👥 一键加入官方交流群</a>
+        </div>
+
+        <div class="tags-group">
+            <div class="tag">亲测调试</div>
+            <div class="tag">稳定适配</div>
+            <div class="tag">全网低价</div>
+            <div class="tag">下单即赠</div>
+            <div class="tag">永久更新</div>
+            <div class="tag">一对一专属定制</div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📦 文件价格公示</h2>
+            <div class="price-item">
+                <div class="price-info">
+                    <h3>基础通用文件</h3>
+                    <p>基础功能全适配 | 全版本可用</p>
+                </div>
+                <div class="price-num">¥8.88</div>
+            </div>
+            <div class="price-item">
+                <div class="price-info">
+                    <h3>内部专属文件</h3>
+                    <p>内部专属优化 | 优先更新适配</p>
+                </div>
+                <div class="price-num">¥12.9</div>
+            </div>
+            <div class="price-item">
+                <div class="price-info">
+                    <h3>一对一私人定制文件</h3>
+                    <p>专属功能定制 | 一对一调试</p>
+                </div>
+                <div class="price-num">¥16.9</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">📌 关于我们</h2>
+            <div class="content-text">
+                <p>本人深耕和平精英文件圈半年，专注打造稳定、好用的全新思路适配优化文件，所有文件下单<span class="highlight">每次都有专属赠送</span>，赠送样式与功能不定期更新，感谢各位兄弟包涵！</p>
+                <p>所有文件均为本人亲自实测调试，确保到手就能用，定价也是全网同类型最低定制档，拒绝高价割韭菜，只做最实在、最靠谱的文件。</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">⚠️ 侵权免责声明</h2>
+            <div class="content-text">
+                <p>1. 本网站仅作个人作品展示与导航服务，所有相关文件均为个人技术分享，仅供学习交流使用，严禁用于任何违规违法用途。</p>
+                <p>2. 本站所有内容均已标注来源，若本站内容存在侵犯您的著作权、商标权等合法权益的情况，请立即通过页面内的联系方式联系作者。</p>
+                <p>3. 联系作者：<a href="https://qm.qq.com/q/RnMzMCPFSY" target="_blank" class="highlight">点击跳转QQ</a></p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 橙子文件购物中心 版权所有</p>
+            <p>觉得好用，<a href="javascript:;" id="footerRewardBtn">点这里奖励作者一个鸡腿</a></p>
+            <p>本页面仅供学习交流使用，无任何违规功能</p>
+        </div>
+    </div>
+
+    <!-- 公告弹窗 -->
+    <div class="modal" id="noticeModal">
+        <div class="modal-box">
+            <h2 class="modal-title">📢 给各位兄弟的一段话</h2>
+            <div class="modal-text">
+                各位兄弟大家好！<br><br>
+                我一直坚持给大家做全网最低价的文件，下单就送超多福利，始终把最稳、最划算的体验带给大家。<br><br>
+                如果大家觉得我的文件好用、帮到了你，<span class="highlight">希望能给我赞助一点点鸡腿钱</span>，一块两块都是心意，多少都不嫌弃，非常感谢各位兄弟一直以来的支持！<br><br>
+                祝各位兄弟把把吃鸡，稳稳上分，新的一年一路长虹！
+            </div>
+            <button class="notice-btn" id="noticeCloseBtn" disabled>请等待5秒</button>
+        </div>
+    </div>
+
+    <!-- 收款码弹窗 -->
+    <div class="modal" id="rewardModal">
+        <div class="modal-box">
+            <h2 class="modal-title">🍗 感谢老板投喂鸡腿</h2>
+            <div class="modal-text">
+                一块两块都是心意，多少都不嫌弃，感谢各位兄弟的支持！<br>
+                祝老板把把吃鸡，稳稳上分，永不翻车！
+            </div>
+            <div class="qrcode-box">
+                <!-- 替换成你的收款码：<img src="./你的收款码.jpg" width="200" height="200"> -->
+                收款码位置
+            </div>
+            <p class="qrcode-tip">替换图片后，长按即可保存扫码</p>
+            <button class="close-btn" id="rewardCloseBtn">关闭</button>
+        </div>
+    </div>
+
+    <!-- AI客服弹窗 -->
+    <div class="modal service-modal" id="serviceModal">
+        <div class="modal-box">
+            <div class="service-header">
+                <h3>🤖 橙子AI客服</h3>
+                <button class="service-close" id="serviceCloseBtn">×</button>
+            </div>
+            <div class="service-content" id="serviceContent">
+                <div class="msg msg-ai">
+                    你好！我是橙子AI客服，有什么问题都可以问我~
+                </div>
+            </div>
+            <a href="https://qm.qq.com/q/RnMzMCPFSY" target="_blank" class="service-transfer">👉 一键转人工客服</a>
+            <div class="service-input-box">
+                <input class="service-input" id="serviceInput" placeholder="请输入您的问题...">
+                <button class="service-send" id="sendBtn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 【背景音乐1：登录后播放】 -->
+    <audio id="bgMusic" loop preload="none" src="./bg-music.mp3">
+    <!-- 【背景音乐2：赞助弹窗专属音乐】 -->
+    <audio id="rewardMusic" loop preload="none" src="./reward-music.mp3">
+
+    <!-- JS全部放在页面最底部！确保DOM完全加载完再执行，绝对不会报错黑屏 -->
+    <script>
+        // 页面元素获取（DOM已经加载完，绝对能获取到）
+        var loginPage = document.getElementById('loginPage');
+        var mainPage = document.getElementById('mainPage');
+        var loginBtn = document.getElementById('loginBtn');
+        var guestBtn = document.getElementById('guestBtn');
+        var bgMusic = document.getElementById('bgMusic');
+        var rewardMusic = document.getElementById('rewardMusic'); // 新增赞助音乐
+
+        var noticeModal = document.getElementById('noticeModal');
+        var noticeCloseBtn = document.getElementById('noticeCloseBtn');
+
+        var rewardModal = document.getElementById('rewardModal');
+        var openRewardBtn = document.getElementById('openRewardBtn');
+        var footerRewardBtn = document.getElementById('footerRewardBtn');
+        var rewardCloseBtn = document.getElementById('rewardCloseBtn');
+
+        var serviceModal = document.getElementById('serviceModal');
+        var openServiceBtn = document.getElementById('openServiceBtn');
+        var serviceCloseBtn = document.getElementById('serviceCloseBtn');
+        var sendBtn = document.getElementById('sendBtn');
+        var serviceInput = document.getElementById('serviceInput');
+        var serviceContent = document.getElementById('serviceContent');
+
+        // 登录成功处理
+        function loginSuccess() {
+            loginPage.className = 'login-page hide';
+            mainPage.className = 'main-page show';
+            // 播放背景音乐（容错处理，不会报错）
+            try {
+                bgMusic.play();
+            } catch (e) {}
+            // 显示公告弹窗
+            noticeModal.className = 'modal show';
+            // 5秒倒计时
+            var countdown = 5;
+            var timer = setInterval(function() {
+                countdown--;
+                noticeCloseBtn.innerText = '请等待' + countdown + '秒';
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    noticeCloseBtn.innerText = '我知道了';
+                    noticeCloseBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // 登录按钮点击
+        loginBtn.onclick = loginSuccess;
+        guestBtn.onclick = loginSuccess;
+
+        // 公告关闭
+        noticeCloseBtn.onclick = function() {
+            noticeModal.className = 'modal';
+        };
+
+        // 收款码弹窗控制（新增音乐切换逻辑）
+        function openReward() {
+            // 暂停原来的背景音乐
+            try { bgMusic.pause(); } catch (e) {}
+            // 播放赞助专属音乐
+            try { rewardMusic.currentTime = 0; rewardMusic.play(); } catch (e) {}
+            // 显示弹窗
+            rewardModal.className = 'modal show';
+        }
+        function closeReward() {
+            // 暂停赞助音乐
+            try { rewardMusic.pause(); } catch (e) {}
+            // 恢复原来的背景音乐
+            try { bgMusic.play(); } catch (e) {}
+            // 关闭弹窗
+            rewardModal.className = 'modal';
+        }
+
+        openRewardBtn.onclick = openReward;
+        footerRewardBtn.onclick = openReward;
+        rewardCloseBtn.onclick = closeReward;
+        rewardModal.onclick = function(e) {
+            if (e.target === rewardModal) closeReward();
+        };
+
+        // AI客服弹窗控制
+        openServiceBtn.onclick = function() {
+            serviceModal.className = 'modal service-modal show';
+            serviceInput.focus();
+        };
+        serviceCloseBtn.onclick = function() {
+            serviceModal.className = 'modal service-modal';
+        };
+        serviceModal.onclick = function(e) {
+            if (e.target === serviceModal) serviceModal.className = 'modal service-modal';
+        };
+
+        // AI客服自动回复
+        var replyList = [
+            {
+                keywords: ["价格", "多少钱", "怎么卖"],
+                reply: "我们一共3个档位：基础通用8.88元、内部专属12.9元、一对一私人定制16.9元，下单就有额外赠送~"
+            },
+            {
+                keywords: ["稳不稳", "会不会翻车", "封号"],
+                reply: "所有文件都经过真机实测，全版本适配，稳定不翻车，按教程操作即可放心使用~"
+            },
+            {
+                keywords: ["怎么用", "教程", "打不开"],
+                reply: "下单后下载文件到本地，用手机自带浏览器打开HTML文件，不要用微信/QQ内置浏览器，按页面提示操作即可~"
+            },
+            {
+                keywords: ["加群", "群号", "交流群"],
+                reply: "官方交流群号：1060250744，点击页面上的「一键加入官方交流群」按钮即可直接跳转加群~"
+            }
+        ];
+
+        // 发送消息
+        function sendMsg() {
+            var content = serviceInput.value.trim();
+            if (!content) return;
+
+            // 添加用户消息
+            var userMsg = document.createElement('div');
+            userMsg.className = 'msg msg-user';
+            userMsg.innerText = content;
+            serviceContent.appendChild(userMsg);
+            serviceInput.value = '';
+
+            // 匹配回复
+            var reply = "这个问题暂时无法解答，您可以点击「一键转人工」联系我~";
+            for (var i = 0; i < replyList.length; i++) {
+                var item = replyList[i];
+                for (var j = 0; j < item.keywords.length; j++) {
+                    if (content.indexOf(item.keywords[j]) !== -1) {
+                        reply = item.reply;
+                        break;
+                    }
+                }
+                if (reply !== "这个问题暂时无法解答，您可以点击「一键转人工」联系我~") break;
+            }
+
+            // 延迟回复
+            setTimeout(function() {
+                var aiMsg = document.createElement('div');
+                aiMsg.className = 'msg msg-ai';
+                aiMsg.innerText = reply;
+                serviceContent.appendChild(aiMsg);
+                serviceContent.scrollTop = serviceContent.scrollHeight;
+            }, 600);
+
+            serviceContent.scrollTop = serviceContent.scrollHeight;
+        }
+
+        sendBtn.onclick = sendMsg;
+        serviceInput.onkeydown = function(e) {
+            if (e.key === 'Enter') sendMsg();
+        };
+    </script>
+</body>
+</html>
